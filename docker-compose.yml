@@ -1,0 +1,23 @@
+name: actianexchange
+
+services:
+  actianexchange:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      VECTORAI_HOST: 127.0.0.1
+      VECTORAI_PORT: 50051
+      VECTORAI_ENGINE_PATH: /data
+      ACTIAN_COLLECTION_NAME: actianexchange_memory
+    volumes:
+      - ./data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/api/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 6
+      start_period: 45s
+    restart: unless-stopped

@@ -6,16 +6,16 @@ const API_BASE = (
     : "http://127.0.0.1:8000";
 const REQUEST_TIMEOUT_MS = 9000;
 const CLIENT_CACHE_TTL_MS = 20 * 1000;
-const LOCAL_CACHE_PREFIX = "pacificaedge-dashboard:v6:";
+const LOCAL_CACHE_PREFIX = "actianexchange-dashboard:v1:";
 
 const AGENT_META = {
-    frontdesk: { title: "Frontdesk Agent", description: "Collaborative desk that combines all specialist views." },
-    market: { title: "Market Agent", description: "Price structure, trend, and participation." },
-    funding: { title: "Funding Agent", description: "Perp carry, crowding, and rate skew." },
-    liquidation: { title: "Liquidation Agent", description: "Forced positioning exits and squeeze pressure." },
-    sentiment: { title: "Sentiment Agent", description: "Elfa attention, ranking, and social heat." },
-    narrative: { title: "Narrative Agent", description: "Catalysts, themes, and market story." },
-    orderbook: { title: "Orderbook Agent", description: "Liquidity imbalance, walls, and microstructure." },
+    frontdesk: { title: "Frontdesk Agent", description: "Actian-backed desk that combines all specialist views." },
+    market: { title: "Market Agent", description: "Price structure, trend, and retrieved market memory." },
+    funding: { title: "Funding Agent", description: "Carry, crowding, and retrieved funding context." },
+    liquidation: { title: "Liquidation Agent", description: "Forced flow, squeeze pressure, and prior analogs." },
+    sentiment: { title: "Sentiment Agent", description: "Attention, positioning tone, and semantic evidence." },
+    narrative: { title: "Narrative Agent", description: "Catalysts, themes, and retrieved story context." },
+    orderbook: { title: "Orderbook Agent", description: "Imbalance, walls, and microstructure memory." },
 };
 
 const AGENT_SCORES = {
@@ -211,7 +211,7 @@ function formatPrice(value) {
     return `$${number.toFixed(4)}`;
 }
 
-function sanitizeSurfaceText(value, fallback = "Waiting for live refresh") {
+function sanitizeSurfaceText(value, fallback = "Waiting for Actian refresh") {
     const cleaned = String(value || "").replace(/\s+/g, " ").trim();
     if (!cleaned) return fallback;
     if (/unavailable|insufficient|not available|no usable|still building/i.test(cleaned)) {
@@ -272,7 +272,7 @@ function createSyntheticCandles(anchorPrice, driftPct = 0) {
 function buildInstantMarketPayload(symbol) {
     const summary = summaryCardForSymbol(symbol) || {};
     const boardRow = boardRowForSymbol(symbol) || {};
-    const fallbackPrice = symbol.startsWith("BTC") ? 94231 : symbol.startsWith("ETH") ? 2324 : 148;
+    const fallbackPrice = symbol.startsWith("BTC") ? 74734 : symbol.startsWith("ETH") ? 2324 : 148;
     const price = safeNumber(summary.price, safeNumber(boardRow.price, fallbackPrice));
     const change24h = safeNumber(summary.change_24h, safeNumber(boardRow.change_24h, 0));
     const openInterest = safeNumber(summary.open_interest, safeNumber(boardRow.open_interest, price * 7.5));
@@ -322,7 +322,7 @@ function buildInstantMarketPayload(symbol) {
         narrative: {
             signal: "NEUTRAL",
             confidence: "MEDIUM",
-            narrative_summary: sanitizeSurfaceText(summary.narration, "Narrative context is being refreshed from the live desk."),
+            narrative_summary: sanitizeSurfaceText(summary.narration, "Narrative context is being refreshed from local Actian memory."),
             reason: "Narrative alignment is being refreshed from the latest desk snapshot.",
         },
         orderbook: {
@@ -330,10 +330,10 @@ function buildInstantMarketPayload(symbol) {
             imbalance_ratio: finalSignal === "BUY" ? 0.62 : finalSignal === "SELL" ? 0.38 : 0.5,
             wall_alert: finalSignal === "SELL" ? "Offer pressure is capping continuation." : null,
             reason: finalSignal === "BUY"
-                ? "Bid support is holding while live depth refreshes."
+                ? "Bid support is holding while Actian depth refreshes."
                 : finalSignal === "SELL"
-                    ? "Offer pressure is capping the bounce while live depth refreshes."
-                    : "Book pressure is balanced while live depth refreshes.",
+                    ? "Offer pressure is capping the bounce while Actian depth refreshes."
+                    : "Book pressure is balanced while Actian depth refreshes.",
             raw_agent_payload: {
                 depth_data: [],
             },
@@ -348,11 +348,11 @@ function buildInstantMarketPayload(symbol) {
         overall_verdict: finalSignal,
         overall_confidence_pct: confidencePct,
         report: reportText,
-        overall_context: `${AGENT_META[agentKey].title} is using an instant local snapshot while fresh live data loads for ${symbol}.`,
+        overall_context: `${AGENT_META[agentKey].title} is using an instant local Actian snapshot for ${symbol}.`,
         key_metric_label: keyMetricLabel,
         key_metric_value: keyMetricValue,
         next_steps: [
-            "Let the live refresh complete before leaning on the exact number.",
+            "Let the next Actian refresh settle before leaning on the exact number.",
             "Use the current pane as a directional workspace, not the final print.",
         ],
         current_affairs: [],
@@ -362,7 +362,7 @@ function buildInstantMarketPayload(symbol) {
             `How does this ${AGENT_META[agentKey].title.replace(" Agent", "").toLowerCase()} read affect ${symbol}?`,
         ],
         support_summary: [
-            sanitizeSurfaceText(reportText, "The latest live desk print is still loading."),
+            sanitizeSurfaceText(reportText, "The latest Actian desk print is still loading."),
             `${keyMetricLabel}: ${keyMetricValue}`,
             `Overall desk view: ${finalSignal} with ${Math.round(confidencePct)}% confidence`,
         ],
@@ -385,13 +385,13 @@ function buildInstantMarketPayload(symbol) {
             verdict: finalSignal,
             overall_verdict: finalSignal,
             overall_confidence_pct: confidencePct,
-            report: `${symbol} is running on an instant local desk snapshot while the live backend refresh finishes.`,
-            overall_context: `The frontdesk is keeping the current verdict visible so the workspace stays usable even if the API is slow.`,
+            report: `${symbol} is running on an instant local Actian desk snapshot while the current memory refresh finishes.`,
+            overall_context: `The frontdesk is keeping the current verdict visible so the workspace stays usable during Actian refreshes.`,
             key_metric_label: "Desk confidence",
             key_metric_value: formatPct(confidencePct, 0),
             next_steps: [
-                "Watch for the live desk refresh to replace this instant local snapshot.",
-                "Use the agent panes to inspect structure while the next live payload arrives.",
+                "Watch for the next Actian desk refresh to replace this instant local snapshot.",
+                "Use the agent panes to inspect structure while the next Actian payload arrives.",
             ],
             current_affairs: [],
             suggested_questions: [
@@ -429,7 +429,7 @@ function buildInstantMarketPayload(symbol) {
             confidence_pct: confidencePct,
             macro_alert: state.overview?.macro_alert || `${symbol.split("-")[0]} structure refresh in progress`,
             timestamp: new Date().toISOString(),
-            narration: `${symbol} is using an instant local desk snapshot while the live backend refresh completes.`,
+            narration: `${symbol} is using an instant local Actian desk snapshot while the current refresh completes.`,
             reasoning: `${symbol} remains interactive with price, carry, and structure placeholders so the desk does not freeze during slow refreshes.`,
             agents,
             news_context: {
@@ -447,7 +447,7 @@ function buildInstantMarketPayload(symbol) {
             data: createSyntheticCandles(price, change24h),
         },
         reports,
-        team_summary: `${symbol} is staying responsive while the live market payload refreshes.`,
+        team_summary: `${symbol} is staying responsive while the local Actian payload refreshes.`,
     };
 }
 
@@ -471,9 +471,10 @@ function verdictClass(value) {
 
 function toHeadlineList(headlines) {
     if (!Array.isArray(headlines) || headlines.length === 0) {
-        return ["No fresh current-affairs headlines available right now."];
+        return ["No Actian retrieval blocks are available right now."];
     }
     return headlines.map((item) => {
+        if (typeof item === "string") return item;
         const source = item.source ? ` (${item.source})` : "";
         return `${item.title}${source}`;
     });
@@ -979,7 +980,7 @@ function initChart() {
             destroy() {},
             update() {},
         };
-        document.getElementById("chartTitle").textContent = "Chart unavailable - live data still active";
+        document.getElementById("chartTitle").textContent = "Chart unavailable - Actian desk still active";
         return;
     }
     state.chart = null;
@@ -1122,14 +1123,18 @@ function buildAllMarketsFrontdeskReport() {
 
 function buildInitialChatMessage(report) {
     const firstStep = Array.isArray(report.next_steps) && report.next_steps.length
-        ? sanitizeSurfaceText(report.next_steps[0], "Watch the next live desk update.")
-        : "Watch the next live desk update.";
+        ? sanitizeSurfaceText(report.next_steps[0], "Watch the next Actian desk update.")
+        : "Watch the next Actian desk update.";
+    const actianMemory = Array.isArray(report.actian_context) && report.actian_context.length
+        ? `Actian: ${sanitizeSurfaceText(report.actian_context[0].text || report.actian_context[0].title, "Retrieved memory is refreshing.")}`
+        : null;
     return [
         `Call: ${report.agent_label} is ${report.verdict}.`,
         `Thesis: ${sanitizeSurfaceText(report.report, "The latest agent thesis is refreshing.")}`,
         `Desk context: overall desk verdict is ${report.overall_verdict}.`,
+        actianMemory,
         `Next: ${firstStep}`,
-    ].join("\n");
+    ].filter(Boolean).join("\n");
 }
 
 function resetChatSession(report) {
@@ -1240,8 +1245,8 @@ function renderIntel(signal, report) {
             sanitizeSurfaceText(signal.narration, "AI narration is refreshing."),
         ].map((entry, index) => `<div><span>${index === 0 ? "Desk" : "AI"}</span>${escapeHtml(entry)}</div>`).join("");
     }
-    fillList("watchList", (report.next_steps || []).map((entry) => sanitizeSurfaceText(entry, "Watch the next live refresh.")));
-    fillList("signalFeed", headlines.map((entry) => sanitizeSurfaceText(entry, "Current-affairs coverage is still thin.")));
+    fillList("watchList", (report.next_steps || []).map((entry) => sanitizeSurfaceText(entry, "Watch the next Actian refresh.")));
+    fillList("signalFeed", headlines.map((entry) => sanitizeSurfaceText(entry, "Actian retrieval coverage is still thin.")));
     const ticker = document.getElementById("deskLogTicker");
     if (ticker) {
         const entries = [
@@ -1261,21 +1266,21 @@ function renderEvidence(signal) {
     document.getElementById("depthBidBar").style.width = `${bidPct}%`;
     document.getElementById("depthAskBar").style.width = `${askPct}%`;
     document.getElementById("depthLabel").textContent = `${formatPct(bidPct, 1)} bid-side`;
-    document.getElementById("depthCopy").textContent = sanitizeSurfaceText(orderbook.reason, "Depth is refreshing from the live orderbook.");
+    document.getElementById("depthCopy").textContent = sanitizeSurfaceText(orderbook.reason, "Depth is refreshing from local Actian orderbook memory.");
     const longLiq = Number(liq.long_liquidations_usd || 0);
     const shortLiq = Number(liq.short_liquidations_usd || 0);
     const liqTotal = Math.max(longLiq + shortLiq, 1);
     document.getElementById("shortBar").style.width = `${(shortLiq / liqTotal) * 100}%`;
     document.getElementById("longBar").style.width = `${(longLiq / liqTotal) * 100}%`;
     document.getElementById("liqLabel").textContent = liq.dominant_side || "BALANCED";
-    document.getElementById("liqCopy").textContent = sanitizeSurfaceText(liq.reason, "Liquidation flow is refreshing from the live desk.");
+    document.getElementById("liqCopy").textContent = sanitizeSurfaceText(liq.reason, "Liquidation flow is refreshing from the local Actian desk.");
 }
 
 function renderWorkspace(report, chartData, resetChat = true) {
     document.getElementById("workspaceTitle").textContent = report.agent_label;
     document.getElementById("workspaceRole").textContent = report.agent === "frontdesk"
-        ? "Frontdesk speaks for the full team, combines the specialist evidence, and translates the decision into plain language."
-        : report.agent_label + " focuses on the selected slice of the desk and updates continuously from live backend data.";
+        ? "Frontdesk speaks for the full team, combines the specialist evidence, and translates the decision into plain language using Actian-backed memory."
+        : report.agent_label + " focuses on the selected slice of the desk and enriches it with Actian VectorAI retrieval.";
     document.getElementById("workspaceSummary").textContent = sanitizeSurfaceText(report.report, "The live agent summary is refreshing.");
     document.getElementById("workspaceQuestions").textContent = sanitizeSurfaceText(report.overall_context, "The desk context is refreshing.");
     document.getElementById("workspaceMetric").textContent = sanitizeSurfaceText(report.key_metric_value, "Live refresh");
@@ -1294,8 +1299,16 @@ function renderWorkspace(report, chartData, resetChat = true) {
     badge.style.color = report.verdict === "BULLISH" ? "#136f54" : report.verdict === "BEARISH" ? "#bf3f3e" : "#6f675d";
     badge.style.borderColor = "rgba(156, 145, 130, 0.32)";
 
-    fillList("discussionList", (report.support_summary || report.next_steps || []).map((entry) => sanitizeSurfaceText(entry, "The next live proof point is refreshing.")));
-    fillList("signalFeed", toHeadlineList(report.current_affairs));
+    fillList(
+        "discussionList",
+        (report.support_summary || report.next_steps || []).map((entry) =>
+            sanitizeSurfaceText(entry, "The next retrieved proof point is refreshing.")
+        )
+    );
+    fillList(
+        "signalFeed",
+        toHeadlineList((report.actian_context && report.actian_context.length) ? report.actian_context : report.current_affairs)
+    );
     renderChatSuggestions(report.suggested_questions || []);
     if (resetChat) {
         setChatMessages(resetChatSession(report));
@@ -1527,7 +1540,7 @@ async function loadMarket(symbol, options = {}) {
         });
         const liveLabel = document.getElementById("liveLabel");
         if (liveLabel) {
-            liveLabel.textContent = "Showing cached desk while refreshing live data";
+            liveLabel.textContent = "Showing cached desk while refreshing Actian data";
         }
         fetchWithTimeout(`${API_BASE}/api/dashboard/market/${symbol}`, 12000).then((payload) => {
             if (!payload || payloadLooksDegraded(payload) || symbol !== state.currentMarket) return;
@@ -1555,7 +1568,7 @@ async function loadMarket(symbol, options = {}) {
     });
     const liveLabel = document.getElementById("liveLabel");
     if (liveLabel) {
-        liveLabel.textContent = "Loading live desk in background";
+        liveLabel.textContent = "Loading Actian desk in background";
     }
 
     if (!state.marketRefreshes[cacheKey]) {

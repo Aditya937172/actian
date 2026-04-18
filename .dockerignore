@@ -1,0 +1,14 @@
+.git
+.env
+.vercel
+.vscode
+__pycache__
+**/__pycache__
+**/*.pyc
+**/*.pyo
+**/*.log
+server.err.log
+server.out.log
+uvicorn.err.log
+uvicorn.out.log
+nexus/venv

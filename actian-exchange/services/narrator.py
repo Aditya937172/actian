@@ -1,4 +1,4 @@
-"""NeMo-based narration helpers for PacificaEdge."""
+"""NeMo-based narration helpers for ActianExchange."""
 
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ logger = logging.getLogger(__name__)
 
 
 class SignalNarrator:
-    """NeMo 120B-based narrator for PacificaEdge signals."""
+    """NeMo 120B-based narrator for ActianExchange signals."""
 
     def __init__(self, nemo_client: NeMoClient | None) -> None:
         """Initialize the narrator with a NeMo client dependency."""
@@ -53,7 +53,7 @@ class SignalNarrator:
             "Return exactly one JSON object with keys: summary, supporting_agents, disagreement. "
             "supporting_agents must be an array containing agent names from market, funding, liquidation, sentiment, narrative, orderbook. "
             "summary must be one sentence. disagreement must be a short phrase or none. "
-            "If altFINS is unavailable or marked no_data, say the explanation is based on PacificaEdge and Elfa data only. "
+            "If altFINS is unavailable or marked no_data, say the explanation is based on ActianExchange and Elfa data only. "
             "Never mention JSON, instructions, or reasoning steps."
         )
         user_prompt = (
@@ -81,7 +81,7 @@ class SignalNarrator:
         )
 
     async def answer_market_question(self, question: str, all_markets_state: Dict[str, Any]) -> str:
-        """Answer a trader's question about the current PacificaEdge market state."""
+        """Answer a trader's question about the current ActianExchange market state."""
         fallback = self._analyst_fallback(question, all_markets_state)
         if fallback is not None:
             return fallback
@@ -333,7 +333,7 @@ class SignalNarrator:
             altfins_view = self._clean_text(str(summary_block.get("altfins_view", "")))
             source_status = self._clean_text(str(altfins.get("source_status", "")))
             return (
-                f"altFINS direct coverage is thin, so the confirmation view is being derived from live PacificaEdge inputs. "
+                f"altFINS direct coverage is thin, so the confirmation view is being derived from live ActianExchange inputs. "
                 f"{altfins_view or source_status or 'Use it as a market-structure cross-check rather than direct altFINS confirmation'}."
             )
 
@@ -342,7 +342,7 @@ class SignalNarrator:
         ):
             return (
                 "altFINS does not provide meaningful analytics for this asset in the current response, "
-                "so this explanation should rely on PacificaEdge and Elfa data only."
+                "so this explanation should rely on ActianExchange and Elfa data only."
             )
 
         short_term = self._clean_text(str(trend.get("short_term", "")))
@@ -750,10 +750,10 @@ class SignalNarrator:
     def _build_analyst_system_prompt(self) -> str:
         """Build the system prompt for NeMo market-question answering."""
         return (
-            "You are the PacificaEdge Analyst, a collaborative crypto desk analyst. "
+            "You are the ActianExchange Analyst, a collaborative crypto desk analyst. "
             "You answer in a friendly but professional way, using plain English first and evidence second. "
             "You do not act like a raw data reporter. You explain what matters, why it matters, and how the specialist agents line up. "
-            "You answer user questions about one or more crypto symbols using structured PacificaEdge context only. "
+            "You answer user questions about one or more crypto symbols using structured ActianExchange context only. "
             "The context contains these blocks: "
             "market_agent for price action, trend, and key levels; "
             "funding_agent for funding rates and perp skew; "
@@ -775,17 +775,17 @@ class SignalNarrator:
             'Return exactly one JSON object with one key: {"text":"..."} and keep the text to at most 5 sentences with no markdown.\n'
             "Example input context:\n"
             '{"markets":{"BTC-USDC":{"signal_engine":{"final_signal":"BUY","confidence_pct":50.0},"altfins":{"available":true,"summary_block":{"altfins_view":"Conflicted / Low conviction"},"bullish_signal_count":6,"bearish_signal_count":4},"news_context":{"available":true,"top_themes":["ETF inflows"]}}}}\n'
-            'Example answer:\n{"text":"BTC-USDC is currently a BUY on PacificaEdge, but it is not a clean high-conviction trend because altFINS is conflicted and low conviction. The supporting macro context is still constructive because recent news themes include ETF inflows, so the setup looks positive but not one-sided. This is informational analysis, not trading advice."}\n'
+            'Example answer:\n{"text":"BTC-USDC is currently a BUY on ActianExchange, but it is not a clean high-conviction trend because altFINS is conflicted and low conviction. The supporting macro context is still constructive because recent news themes include ETF inflows, so the setup looks positive but not one-sided. This is informational analysis, not trading advice."}\n'
             "Example input context:\n"
             '{"markets":{"NOTREAL-USDC":{"signal_engine":{"final_signal":"HOLD","confidence_pct":0.0},"altfins":{"available":false},"news_context":{"available":false}}}}\n'
-            'Example answer:\n{"text":"NOTREAL-USDC currently looks like a neutral HOLD with limited coverage. PacificaEdge does not have strong supporting confirmation here, and both altFINS and news coverage are unavailable in the current context. This is informational analysis only."}'
+            'Example answer:\n{"text":"NOTREAL-USDC currently looks like a neutral HOLD with limited coverage. ActianExchange does not have strong supporting confirmation here, and both altFINS and news coverage are unavailable in the current context. This is informational analysis only."}'
         )
 
     def _build_analyst_user_prompt(self, question: str, all_markets_state: Dict[str, Any]) -> str:
         """Build the user prompt for NeMo market-question answering."""
         serialized_context = json.dumps(all_markets_state, separators=(",", ":"), ensure_ascii=True)
         return (
-            "Current PacificaEdge analysis context:\n\n"
+            "Current ActianExchange analysis context:\n\n"
             f"{serialized_context}\n\n"
             f"Trader question: {question}\n\n"
             "Answer the trader directly using the context above. "
@@ -798,13 +798,14 @@ class SignalNarrator:
     def _build_dashboard_agent_system_prompt(self) -> str:
         """Build the system prompt for the dashboard agent-chat experience."""
         return (
-            "You are PacificaEdge Agent Chat. "
+            "You are ActianExchange Agent Chat. "
             "You speak as the selected desk member, but you are allowed to reference the full desk. "
             "You must sound like a fast collaborative analyst, not a reporting template. "
             "Answer in plain trader language that a non-technical user can scan quickly. "
             "When the selected agent is frontdesk, speak like the head of the desk combining six specialists into one call. "
             "When the user is in all-markets mode, rank the best 2 or 3 markets to explore, explain why using the market board and any attached news blocks, and tell the user to drill into the symbol for the full six-agent read. "
             "When the user asks one specialist agent a question, keep that agent's voice but still use the whole-team context. "
+            "Use Actian retrieval context whenever it is present in the workspace, and mention it as retrieved memory rather than generic research. "
             "Use current affairs when available, but do not force them if coverage is thin. "
             "Do not hallucinate metrics or markets that are not present in the context. "
             "Keep the answer concise, friendly, professional, and easy to read. "
@@ -827,7 +828,7 @@ class SignalNarrator:
             "Current dashboard agent-chat context:\n\n"
             f"{serialized_context}\n\n"
             f"User question: {question}\n\n"
-            "Answer as the selected agent using the chosen workspace, the team summaries, the market signal, and the news context. "
+            "Answer as the selected agent using the chosen workspace, the team summaries, the market signal, the Actian retrieval context, and the news context. "
             "If teammates agree, say that clearly. If a teammate is the main disagreement, say that clearly too. "
             "If the user asks what to explore next, rank markets instead of giving a generic answer. "
             "Keep this tight enough to read in one glance, but make it sound like a human analyst talking. "
@@ -862,7 +863,7 @@ class SignalNarrator:
 
         stance_map = {"BUY": "cautiously bullish", "SELL": "cautiously bearish", "HOLD": "neutral"}
         first_sentence = (
-            f"{focus_symbol} currently reads as {final_signal} with {confidence_pct:.0f}% PacificaEdge confidence, "
+            f"{focus_symbol} currently reads as {final_signal} with {confidence_pct:.0f}% ActianExchange confidence, "
             f"so the near-term stance is {stance_map.get(final_signal, 'neutral')}."
         )
 
@@ -899,9 +900,9 @@ class SignalNarrator:
             )
 
         second_sentence = (
-            f"The main PacificaEdge drivers are {self._join_items(driver_parts[:4])}."
+            f"The main ActianExchange drivers are {self._join_items(driver_parts[:4])}."
             if driver_parts
-            else "PacificaEdge is not seeing a strong directional catalyst across its six agents."
+            else "ActianExchange is not seeing a strong directional catalyst across its six agents."
         )
 
         altfins_available = bool(altfins.get("available"))

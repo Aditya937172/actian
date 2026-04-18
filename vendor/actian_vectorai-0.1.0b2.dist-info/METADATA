@@ -1,0 +1,395 @@
+Metadata-Version: 2.4
+Name: actian-vectorai
+Version: 0.1.0b2
+Summary: Python SDK for Actian VectorAI DB
+Author-email: Actian Corporation <support@actian.com>
+License: Proprietary
+Project-URL: Homepage, https://github.com/actian/vectorai
+Project-URL: Documentation, https://docs.actian.com/vectorai/
+Project-URL: Repository, https://github.com/actian/vectorai-client
+Project-URL: Issues, https://github.com/actian/vectorai-client/issues
+Project-URL: Changelog, https://github.com/actian/vectorai-client/blob/main/CHANGELOG.md
+Keywords: vector,database,search,embeddings,ai,similarity-search,grpc,hnsw,vectorai,actian
+Classifier: Development Status :: 4 - Beta
+Classifier: Intended Audience :: Developers
+Classifier: Intended Audience :: Science/Research
+Classifier: License :: Other/Proprietary License
+Classifier: Operating System :: OS Independent
+Classifier: Programming Language :: Python :: 3
+Classifier: Programming Language :: Python :: 3.10
+Classifier: Programming Language :: Python :: 3.11
+Classifier: Programming Language :: Python :: 3.12
+Classifier: Programming Language :: Python :: 3.13
+Classifier: Topic :: Database
+Classifier: Topic :: Scientific/Engineering :: Artificial Intelligence
+Classifier: Topic :: Software Development :: Libraries :: Python Modules
+Classifier: Typing :: Typed
+Requires-Python: >=3.10
+Description-Content-Type: text/markdown
+License-File: LICENSE
+Requires-Dist: grpcio<2.0.0,>=1.70.0
+Requires-Dist: protobuf>=5.29.2
+Requires-Dist: numpy>=1.26.0
+Requires-Dist: pydantic<3.0.0,>=2.10.0
+Requires-Dist: httpx<1.0.0,>=0.27.0
+Provides-Extra: fast
+Requires-Dist: msgspec>=0.18.0; extra == "fast"
+Requires-Dist: orjson>=3.10.0; extra == "fast"
+Provides-Extra: telemetry
+Requires-Dist: opentelemetry-api>=1.20.0; extra == "telemetry"
+Requires-Dist: opentelemetry-sdk>=1.20.0; extra == "telemetry"
+Provides-Extra: all
+Requires-Dist: actian-vectorai[fast,telemetry]; extra == "all"
+Provides-Extra: dev
+Requires-Dist: grpcio-tools<2.0.0,>=1.70.0; extra == "dev"
+Requires-Dist: grpcio<2.0.0,>=1.70.0; extra == "dev"
+Requires-Dist: pytest>=8.3.0; extra == "dev"
+Requires-Dist: pytest-asyncio>=0.24.0; extra == "dev"
+Requires-Dist: pytest-timeout>=2.3.0; extra == "dev"
+Requires-Dist: pytest-cov>=6.0.0; extra == "dev"
+Requires-Dist: ruff>=0.8.0; extra == "dev"
+Requires-Dist: mypy>=1.14.0; extra == "dev"
+Requires-Dist: types-protobuf>=5.29.0; extra == "dev"
+Requires-Dist: coverage>=7.6.0; extra == "dev"
+Dynamic: license-file
+
+<p align="center">
+  <img height="100" alt="Actian" src="assets/actian-logo.svg">
+  &nbsp;
+  <img height="100" width="85" src="https://s3.dualstack.us-east-2.amazonaws.com/pythondotorg-assets/media/community/logos/python-logo-only.png" alt="Python">
+</p>
+
+<p align="center">
+    <b>Python client library for Actian VectorAI DB</b>
+</p>
+
+<p align="center">
+    <a href="https://pypi.org/project/actian-vectorai/"><img src="https://img.shields.io/badge/pypi-v0.1.0b2-blue" alt="PyPI version"></a>
+    <a href="https://www.python.org/downloads/"><img src="https://img.shields.io/badge/python-3.10+-blue.svg" alt="Python 3.10+"></a>
+    <a href="https://github.com/actian/vectorai-client/blob/main/clients/python"><img src="https://img.shields.io/badge/tests-live%20validated-brightgreen" alt="Tests"></a>
+    <a href="https://github.com/actian/vectorai-client/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-Proprietary-red" alt="Proprietary License"></a>
+    <a href="https://github.com/actian/vectorai-client"><img src="https://img.shields.io/badge/Copyright-Actian%20Corp-blue" alt="Actian Corp"></a>
+</p>
+
+# Actian VectorAI Python Client
+
+Official Python SDK for Actian VectorAI DB. Features async/sync support, namespaced API,
+type-safe Filter DSL, hybrid fusion, VDE engine operations, and smart batching.
+
+## Features
+
+- **Async & Sync clients** — Full async/await with `AsyncVectorAIClient`, synchronous wrapper with `VectorAIClient`
+- **Namespaced API** — `client.collections`, `client.points`, `client.vde`
+- **Type-safe Filter DSL** — Fluent `Field` / `FilterBuilder` API for payload filtering
+- **Hybrid Fusion** — Client-side RRF and DBSF for multi-query result merging
+- **VDE Operations** — Engine lifecycle, snapshots, rebuilds, compaction
+- **Smart Batching** — Automatic request batching with `SmartBatcher`
+- **Pydantic models** — Type hints and validation throughout
+- **gRPC + REST transport** — gRPC primary transport with REST fallback transport
+
+## Installation
+
+```bash
+pip install actian-vectorai
+```
+
+For development:
+
+```bash
+cd clients/python
+uv venv .venv
+uv pip install -e ".[dev]"
+```
+
+> **Requires:** Python 3.10+, grpcio 1.70+, protobuf 5.29+, pydantic 2.10+, numpy 1.26+
+
+## Quick Start
+
+### Sync Client
+
+```python
+from actian_vectorai import VectorAIClient, VectorParams, Distance, PointStruct
+
+with VectorAIClient("localhost:50051") as client:
+    # Health check
+    info = client.health_check()
+    print(f"Connected to {info['title']} v{info['version']}")
+
+    # Create collection
+    client.collections.create(
+        "products",
+        vectors_config=VectorParams(size=128, distance=Distance.Cosine),
+    )
+
+    # Insert points
+    client.points.upsert("products", [
+        PointStruct(id=1, vector=[0.1] * 128, payload={"name": "Widget"}),
+        PointStruct(id=2, vector=[0.2] * 128, payload={"name": "Gadget"}),
+        PointStruct(id=3, vector=[0.3] * 128, payload={"name": "Gizmo"}),
+    ])
+
+    # Search
+    results = client.points.search("products", vector=[0.15] * 128, limit=5)
+    for r in results:
+        print(f"  id={r.id}  score={r.score:.4f}  payload={r.payload}")
+
+    # Clean up
+    client.collections.delete("products")
+```
+
+### Async Client
+
+```python
+import asyncio
+from actian_vectorai import AsyncVectorAIClient, VectorParams, Distance, PointStruct
+
+async def main():
+    async with AsyncVectorAIClient("localhost:50051") as client:
+        await client.collections.create(
+            "demo",
+            vectors_config=VectorParams(size=128, distance=Distance.Cosine),
+        )
+        await client.points.upsert("demo", [
+            PointStruct(id=1, vector=[0.1] * 128, payload={"tag": "hello"}),
+        ])
+        results = await client.points.search("demo", vector=[0.1] * 128, limit=5)
+        print(results)
+        await client.collections.delete("demo")
+
+asyncio.run(main())
+```
+
+## API Overview
+
+The client uses a **namespaced architecture** — operations are grouped by domain:
+
+| Namespace | Access | Description |
+|-----------|--------|-------------|
+| **Collections** | `client.collections` | Create, list, delete, update collections |
+| **Points** | `client.points` | CRUD, search, query, payload, indexing |
+| **VDE** | `client.vde` | Engine lifecycle, snapshots, rebuilds, compaction |
+
+### Collection Management
+
+```python
+client.collections.create("my_col", vectors_config=VectorParams(size=128, distance=Distance.Cosine))
+client.collections.list()                     # -> ["my_col", ...]
+client.collections.get_info("my_col")         # -> CollectionInfo
+client.collections.exists("my_col")           # -> True
+client.collections.delete("my_col")
+```
+
+### Point Operations
+
+```python
+# Upsert
+client.points.upsert("col", [PointStruct(id=1, vector=[...], payload={...})])
+
+# Get by ID
+points = client.points.get("col", ids=[1, 2, 3])
+
+# Delete
+client.points.delete("col", ids=[1, 2])
+
+# Count
+n = client.points.count("col")
+
+# Bulk upload with auto-batching
+total = client.upload_points("col", points, batch_size=256)
+```
+
+### Search
+
+```python
+# Vector similarity search
+results = client.points.search("col", vector=[...], limit=10)
+
+# Filtered search
+from actian_vectorai import Field, FilterBuilder
+f = FilterBuilder().must(Field("price").lte(100.0)).build()
+results = client.points.search("col", vector=[...], limit=10, filter=f)
+
+# Batch search
+batch = client.points.search_batch("col", [
+    {"vector": query1, "limit": 5},
+    {"vector": query2, "limit": 10},
+])
+```
+
+> **Note:** `search_groups` is implemented client-side but not yet available on the server.
+> See [Server Availability Status](docs/api.md#server-availability-status) for details.
+
+### Query & Advanced Search
+
+```python
+# Universal query — nearest-neighbor search
+results = client.points.query("col", query=[0.1] * 128, limit=10)
+
+# Batch query
+batched = client.points.query_batch("col", [
+    {"query": vec1, "limit": 5},
+    {"query": vec2, "limit": 10},
+])
+```
+
+> **Not yet available on server:** `recommend`, `discover`, `scroll`, `facet`, and grouped variants.
+> See [Server Availability Status](docs/api.md#server-availability-status).
+
+### VDE Operations
+
+```python
+client.vde.open_collection("col")
+client.vde.get_state("col")          # -> CollectionState.READY
+client.vde.get_stats("col")          # -> CollectionStats
+client.vde.flush("col")
+client.vde.save_snapshot("col")
+client.vde.rebuild_index("col")
+client.vde.compact_collection("col")
+client.vde.close_collection("col")
+```
+
+## Filter DSL
+
+Type-safe filter building for payload queries:
+
+```python
+from actian_vectorai import Field, FilterBuilder, has_id, is_empty
+
+# Equality
+f = FilterBuilder().must(Field("category").eq("electronics")).build()
+
+# Range
+f = FilterBuilder().must(Field("price").between(100.0, 500.0)).build()
+
+# Combined conditions
+f = (
+    FilterBuilder()
+    .must(Field("category").eq("electronics"))
+    .must(Field("price").lte(500.0))
+    .must_not(Field("deleted").eq(True))
+    .build()
+)
+
+# Operator syntax
+cond = Field("category").eq("electronics") & Field("price").lte(500.0)
+f = cond.build()
+
+# Use in search
+results = client.points.search("products", vector=[...], limit=10, filter=f)
+```
+
+## Hybrid Fusion
+
+Combine results from multiple search queries:
+
+```python
+from actian_vectorai import reciprocal_rank_fusion, distribution_based_score_fusion
+
+dense  = client.points.search("col", vector=dense_query,  limit=50)
+sparse = client.points.search("col", vector=sparse_query, limit=50)
+
+# Reciprocal Rank Fusion
+fused = reciprocal_rank_fusion([dense, sparse], limit=10, weights=[0.7, 0.3])
+
+# Distribution-Based Score Fusion
+fused = distribution_based_score_fusion([dense, sparse], limit=10)
+```
+
+## Testing
+
+```bash
+# Run all unit tests
+python -m pytest tests/unit/ -v
+
+# Run integration tests (requires running server)
+python -m pytest tests/integration/ -v
+
+# Run all tests
+python -m pytest tests/ -v
+
+# With coverage
+python -m pytest tests/ --cov=actian_vectorai --cov-report=term-missing
+```
+
+## Examples
+
+37 runnable examples covering every feature of the SDK:
+
+```bash
+python examples/01_hello_world.py
+python examples/02_async_hello_world.py
+python examples/03_collection_management.py
+python examples/04_point_crud.py
+python examples/05_vector_search.py
+python examples/06_filtered_search.py
+python examples/07_payload_management.py
+python examples/08_batch_upload.py
+python examples/09_query_api.py
+python examples/10_field_indexes.py
+python examples/11_advanced_filters.py
+python examples/12_search_params.py
+python examples/13_rest_transport.py
+python examples/14_resilience.py
+python examples/15_hybrid_fusion.py
+python examples/16_vde_operations.py
+python examples/17_semantic_search.py
+python examples/18_error_handling.py
+python examples/19_tls_connection.py
+python examples/20_connection_pool.py
+python examples/21_search_batch.py
+python examples/22_interceptors.py
+python examples/23_delete_operations.py
+python examples/24_async_concurrent.py
+python examples/25_comprehensive_api.py
+python examples/26_advanced_vde.py
+python examples/27_exception_handling.py
+python examples/28_uuid_point_ids.py
+python examples/29_named_vectors.py
+python examples/30_smart_batcher.py
+python examples/31_delete_points.py
+python examples/32_field_indexes.py
+python examples/33_sparse_vectors.py
+python examples/34_quantization.py
+python examples/35_rag_integration.py
+python examples/36_telemetry.py
+python examples/37_scroll_pagination.py
+```
+
+## Dependencies
+
+| Package | Version | Purpose |
+|---------|---------|---------|
+| `grpcio` | ≥ 1.70.0 | gRPC transport |
+| `protobuf` | ≥ 5.29.2 | Protocol buffer serialisation |
+| `pydantic` | ≥ 2.10.0 | Data models and validation |
+| `numpy` | ≥ 1.26.0 | Vector array operations |
+
+## Documentation
+
+- **[API Reference](docs/api.md)** — Complete method signatures, parameters, types, models, enums, and exceptions
+- **[Server Availability Status](docs/api.md#server-availability-status)** — What's working vs under server development
+- **[Examples](examples/)** — 36 runnable examples covering every SDK feature
+
+## License
+
+Proprietary — Actian Corporation
+
+## Current Status (v0.1.0b2)
+
+**44 of 67** SDK methods are fully available against Actian VectorAI DB v1.0.0.
+The remaining 23 methods are implemented client-side and will activate
+once the server adds support. See the full
+[Server Availability Status](docs/api.md#server-availability-status) for details.
+
+### Verified on live server (Actian VectorAI DB 1.0.0 / VDE 1.0.0)
+
+- `has_id` filters validated for both numeric IDs and UUID IDs
+- Named-vector collections validated end-to-end
+- Dynamic `create_field_index` remains server-side `UNIMPLEMENTED`
+- Sparse-vector and multi-dense-vector write paths remain under server development
+
+---
+
+<p align="center">
+  <b>Copyright © 2025–2026 Actian Corporation. All Rights Reserved.</b>
+</p>

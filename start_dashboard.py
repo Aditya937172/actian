@@ -20,16 +20,18 @@ def port_is_busy(host: str, port: int) -> bool:
 
 def main() -> None:
     root = Path(__file__).resolve().parent
-    app_dir = root / "pacifica-edge"
+    app_dir = root / "actian-exchange"
     if not app_dir.exists():
-        raise SystemExit(f"Missing app directory: {app_dir}")
+        raise SystemExit(f"Missing ActianExchange app directory: {app_dir}")
 
     host = "127.0.0.1"
     port = 8000
 
     if port_is_busy(host, port):
-        print(f"Dashboard server already appears to be running on http://{host}:{port}")
+        print(f"ActianExchange already appears to be running on http://{host}:{port}")
         return
+
+    print(f"Starting ActianExchange on http://{host}:{port}")
 
     os.chdir(app_dir)
     sys.path.insert(0, str(app_dir))
