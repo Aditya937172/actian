@@ -21,47 +21,74 @@ On Windows, you can launch and open the browser automatically with:
 start_dashboard.bat
 ```
 
-ActianExchange is a local crypto intelligence terminal where every market view, agent report, and chat response is built from documents stored and retrieved in Actian VectorAI DB. There are no external market, news, alert, or model dependencies in the runtime path.
+Here is the content from the page, structured bullet-wise, with the "How To Run" section excluded:
 
-## What this project is now
+**Vision**
+- ActianExchange is an offline-first multi-agent crypto intelligence terminal where every market insight, agent report, and chat answer is grounded in Actian VectorAI memory instead of fragile live API dependencies.
 
-ActianExchange is framed around three layers:
+**Project Description**
+- ActianExchange is an offline-first crypto market intelligence terminal built for traders, analysts, and research workflows.
+- It uses 6 specialist agents:
+  - Market Agent for price structure and trend
+  - Funding Agent for carry and crowding
+  - Liquidation Agent for forced-flow pressure
+  - Sentiment Agent for attention and discussion momentum
+  - Narrative Agent for the dominant market story
+  - Orderbook Agent for liquidity balance and wall pressure
+- A frontdesk synthesis layer combines all 6 agents into one final desk decision so users get one clear view instead of scattered raw signals.
+- The product supports three main workflows:
+  - market overview for quick understanding
+  - deep agent-level investigation through workspace panels
+  - all-markets comparison for scanning opportunities
+- Each market view includes:
+  - desk signal
+  - conviction level
+  - supporting themes
+  - chart-style evidence
+  - per-agent reporting
+  - chat-based follow-up analysis
+- The goal is not just to show numbers, but to explain why a market setup looks bullish, bearish, or neutral in a structured way.
+- The dashboard is designed to remain useful locally without depending on fragile live external APIs.
 
-1. Decision layer
-- A six-agent desk for market, funding, liquidation, sentiment, narrative, and orderbook analysis.
-
-2. Memory layer
-- Actian VectorAI DB stores desk playbooks, indexed live agent snapshots, and retrieval-ready local memory.
-
-3. Offline operations layer
-- The app works from local Actian-seeded crypto memory only, so the desk stays usable without external APIs or cloud services.
-
-## Why Actian is core here
-
-Actian VectorAI DB is not a sidecar in this project. It is used to:
-
-- initialize a local memory corpus for every specialist agent
-- store the local crypto market corpus used by the dashboard
-- retrieve the nearest supporting memory blocks for every agent workspace
-- ground the agent chat context with retrieved memory only
-- keep the entire desk usable without external credentials
-
-Every agent workspace now includes:
-
-- the live agent verdict
-- the direct agent explanation
-- Actian retrieval blocks surfaced in the panel
-- Actian-backed follow-up chat context
-
-## Product workflow
-
-1. The app seeds local crypto market documents into Actian VectorAI DB.
-2. Each specialist agent queries Actian for its symbol-specific memory.
-3. The desk builds its final signal from the retrieved agent records.
-4. The UI displays the retrieved Actian evidence in the workspace rail.
-5. Agent chat answers from the selected workspace plus Actian retrieval only.
-
-## Stack
+**How We Use Actian**
+- Actian VectorAI is the core intelligence and retrieval layer of the project.
+- We store crypto market documents in Actian with metadata such as:
+  - symbol
+  - agent
+  - document type
+  - verdict
+  - report text
+  - supporting payload
+- We index multiple types of memory into Actian:
+  - frontdesk summaries
+  - current agent reports
+  - agent reference documents
+  - all-markets board summaries
+  - system guidance documents for each specialist agent
+- Every agent panel retrieves context from Actian before presenting its result.
+- Retrieval is prioritized so each agent first uses:
+  - same-symbol memory
+  - same-agent memory
+  - then broader semantically relevant documents
+- This keeps each agent focused on its own niche instead of drifting into unrelated context.
+- The main dashboard is also powered through Actian-backed data:
+  - overview cards
+  - per-market desk summaries
+  - all-markets board
+  - agent workspaces
+- The chat system is Actian-grounded as well.
+- When a user asks a question, the system retrieves relevant memory from Actian and uses that retrieval as the basis for the response.
+- This makes the app:
+  - explainable
+  - retrieval-driven
+  - locally usable
+  - consistent across all screens
+- In short, Actian is used for:
+  - storing market intelligence
+  - retrieving contextual evidence
+  - grounding agent outputs
+  - powering dashboard state
+  - enabling offline-first behavior
 
 | Layer | Technology |
 |---|---|
